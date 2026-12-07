@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyExam — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark">M</div><div><strong>MyExam</strong><span>Dashboard Pengelola Ujian</span></div></div>
+    <h1>Selamat datang kembali</h1>
+    <p class="muted">Masuk untuk mengelola room ujian, bank soal, dan hasil peserta.</p>
+    <form id="loginForm">
+      <label>Email<input type="email" name="email" required placeholder="admin@myexam.id"></label>
+      <label>Password<input type="password" name="password" required placeholder="••••••••"></label>
+      <button class="btn primary full" type="submit">Masuk Dashboard</button>
+      <p id="loginError" class="error"></p>
+    </form>
+    <div class="login-note">Akun awal: <code>admin@myexam.id</code> / <code>admin123</code><br>Segera ganti password setelah deploy.</div>
+  </div>
+</div>
+
+<div id="appView" class="shell hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">M</div><div><strong>MyExam</strong><span>Exam Manager</span></div></div>
+    <nav>
+      <button data-page="overview" class="nav-btn active">Ringkasan</button>
+      <button data-page="rooms" class="nav-btn">Room Ujian</button>
+      <button data-page="questions" class="nav-btn">Bank Soal</button>
+      <button data-page="subjects" class="nav-btn">Mata Pelajaran</button>
+      <button data-page="participants" class="nav-btn">Peserta</button>
+      <button data-page="results" class="nav-btn">Hasil Ujian</button>
+      <button data-page="analytics" class="nav-btn">Analisis</button>
+    </nav>
+    <div class="side-foot"><div id="userInfo"></div><button id="btnLogout" class="btn outline full">Keluar</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><h2 id="pageTitle">Ringkasan</h2><p id="pageSub" class="muted">Gambaran umum pelaksanaan ujian</p></div>
+    <span class="badge active">Server Online</span></header>
+
+    <section id="page-overview" class="page">
+      <div id="statsGrid" class="stats-grid"></div>
+      <div class="card"><div class="card-head"><h3>Room Terbaru</h3><button class="btn small outline" onclick="showPage('rooms')">Kelola Room</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Room</th><th>Kode</th><th>Mapel</th><th>Status</th><th>Peserta</th><th>Terkumpul</th></tr></thead><tbody id="overviewRooms"></tbody></table></div></div>
+    </section>
+
+    <section id="page-rooms" class="page hidden">
+      <div class="toolbar"><p class="muted">Buat room, atur jadwal, token, soal, dan peserta.</p><button id="btnAddRoom" class="btn primary">+ Buat Room</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Room</th><th>Kode / Token</th><th>Mapel</th><th>Jadwal</th><th>Durasi</th><th>Status</th><th>Soal</th><th>Peserta</th><th>Aksi</th></tr></thead><tbody id="roomsTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-questions" class="page hidden">
+      <div class="toolbar"><div class="row"><select id="filterSubject"><option value="">Semua Mapel</option></select>
+      <input id="searchQuestion" placeholder="Cari soal..."></div><button id="btnAddQuestion" class="btn primary">+ Tulis Soal</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Soal</th><th>Mapel</th><th>Tipe</th><th>Level</th><th>Poin</th><th>Kunci</th><th>Aksi</th></tr></thead><tbody id="questionsTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-subjects" class="page hidden">
+      <div class="grid-2">
+        <div class="card"><h3>Tambah Mapel</h3><form id="subjectForm">
+          <label>Kode<input name="code" required placeholder="MTK"></label>
+          <label>Nama<input name="name" required placeholder="Matematika"></label>
+          <label>Deskripsi<textarea name="description" rows="3"></textarea></label>
+          <button class="btn primary">Simpan Mapel</button></form></div>
+        <div class="card"><h3>Daftar Mapel</h3><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama</th><th>Soal</th><th>Aksi</th></tr></thead><tbody id="subjectsTable"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section id="page-participants" class="page hidden">
+      <div class="grid-2">
+        <div class="card"><h3>Tambah Peserta</h3><form id="participantForm">
+          <label>NIS<input name="nis" required></label><label>Nama<input name="name" required></label>
+          <label>Kelas<input name="class_name" placeholder="XII RPL 1"></label>
+          <button class="btn primary">Simpan Peserta</button></form>
+          <hr><h4>Import Massal (JSON)</h4>
+          <textarea id="bulkParticipants" rows="5" placeholder='[{"nis":"1001","name":"Budi","class_name":"XII RPL 1"}]'></textarea>
+          <button id="btnBulkParticipants" class="btn outline">Import Peserta</button></div>
+        <div class="card"><h3>Daftar Peserta</h3><div class="table-wrap"><table><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody id="participantsTable"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section id="page-results" class="page hidden">
+      <div class="toolbar"><select id="resultRoomSelect"></select>
+      <div class="row"><button id="btnLoadResults" class="btn outline">Muat Hasil</button><button id="btnExport" class="btn primary">Export CSV</button></div></div>
+      <div id="resultStats" class="stats-grid"></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Nilai</th><th>Status</th><th>Pelanggaran</th><th>Submit</th><th></th></tr></thead><tbody id="resultsTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-analytics" class="page hidden">
+      <div class="toolbar"><select id="analyticsRoomSelect"></select><button id="btnLoadAnalytics" class="btn primary">Lihat Analisis</button></div>
+      <div id="analyticsStats" class="stats-grid"></div>
+      <div class="grid-2">
+        <div class="card"><h3>Distribusi Nilai</h3><canvas id="chartDist" height="220"></canvas></div>
+        <div class="card"><h3>Kesulitan Soal (% benar)</h3><canvas id="chartQuestion" height="220"></canvas></div>
+      </div>
+      <div class="card"><h3>Analisis Butir Soal</h3><div class="table-wrap"><table><thead><tr><th>Soal</th><th>Tipe</th><th>Level</th><th>Dijawab</th><th>% Benar</th><th>Keterangan</th></tr></thead><tbody id="questionAnalysisTable"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<script src="/app.js"></script>
+</body></html>
