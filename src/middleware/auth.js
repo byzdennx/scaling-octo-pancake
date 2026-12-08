@@ -7,6 +7,7 @@ const WEAK_SECRETS = new Set([
   'ganti-dengan-output-generate-secret-minimal-32-karakter',
   'secret',
   'changeme',
+  'jwt_secret',
 ]);
 
 function isJwtSecretWeak() {
@@ -15,11 +16,14 @@ function isJwtSecretWeak() {
 }
 
 const SECRET = () => process.env.JWT_SECRET || 'myexam-secret-ganti-segera';
-const JWT_OPTS = { issuer: 'myexam-server' };
+const JWT_OPTS = { issuer: 'myexam-server', algorithm: 'HS256' };
 
 function auth(req, res, next) {
-  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  const token = (req.headers.authorization || '').replace('Bearer ', '').trim();
   if (!token) return res.status(401).json({ message: 'Token tidak ada. Silakan login.' });
+  // Batasi panjang token agar tidak bisa di-inject panjang
+  if (token.length > 500) return res.status(401).json({ message: 'Token tidak valid.' });
+  
   try {
     const decoded = jwt.verify(token, SECRET(), JWT_OPTS);
     if (decoded.type === 'exam') {
@@ -33,13 +37,15 @@ function auth(req, res, next) {
 }
 
 function requireRole(...roles) {
-  return (req, res, next) =>
-    roles.includes(req.user.role) ? next() : res.status(403).json({ message: 'Akses ditolak.' });
+  return (req, res, next) => {
+    if (!req.user) return res.status(403).json({ message: 'Akses ditolak: belum terautentikasi.' });
+    return roles.includes(req.user.role) ? next() : res.status(403).json({ message: 'Akses ditolak.' });
+  };
 }
 
 function examAuth(req, res, next) {
-  const token = (req.headers.authorization || '').replace('Bearer ', '');
-  if (!token) return res.status(401).json({ message: 'Token ujian tidak ada.' });
+  const token = (req.headers.authorization || '').replace('Bearer ', '').trim();
+  if (!token || token.length > 500) return res.status(401).json({ message: 'Token ujian tidak valid atau tidak ada.' });
   try {
     const decoded = jwt.verify(token, SECRET(), JWT_OPTS);
     if (decoded.type !== 'exam') return res.status(403).json({ message: 'Bukan token ujian.' });
