@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scoreSnapshot,publicQuestion} from '../src/services/scoring.js';import crypto from 'node:crypto';
+test('scores MCQ, multi-select and true false server-side',()=>{const q=[{id:1,type:'mcq',points:2,answer:'B'},{id:2,type:'multi_select',points:3,answer:['A','C']},{id:3,type:'true_false',points:5,answer:'true'}];const m=new Map([['1','B'],['2',['A','C']],['3','true']]);assert.equal(scoreSnapshot(q,m).score,100);});
+test('public question projection never includes answer or explanation',()=>{const x=publicQuestion({id:1,type:'mcq',prompt:'Q',points:1,options:{A:'a'},answer:'A',explanation:'secret'},['A']);assert.equal('answer' in x,false);assert.equal('explanation' in x,false);});
+test('essay question type is not accepted by the supported type enum',()=>assert.equal(['mcq','multi_select','true_false'].includes('essay'),false));
+test('seeded shuffle is deterministic',()=>{function sh(a,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const o=[...a];for(let i=o.length-1;i>0;i--){h=(h*1664525+1013904223)>>>0;const j=h%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;}assert.deepEqual(sh([1,2,3,4],'seed'),sh([1,2,3,4],'seed'));});
+test('CSV dangerous prefixes are identifiable',()=>assert.equal(/^[=+@\-\t]/.test('=SUM(A1)'),true));

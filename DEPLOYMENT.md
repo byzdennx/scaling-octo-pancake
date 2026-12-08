@@ -1,53 +1,28 @@
-# Panduan Deploy MyExam
+# Deployment guide
 
-## A. Railway (paling mudah)
-1. Push ke GitHub → Railway → New Project → Deploy from Repo.
-2. Add → Database → PostgreSQL.
-3. Variables: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `JWT_SECRET`, `ADMIN_PASSWORD`, `STRICT_SECURITY=true`.
-4. Settings → Networking → Generate Domain.
+## Railway
 
-## B. VPS dengan Docker (direkomendasikan)
-```bash
-sudo apt update && sudo apt install -y docker.io docker-compose-v2
-git clone <repo> myexam && cd myexam
-cp .env.example .env && nano .env        # isi DB_PASSWORD, JWT_SECRET, dll
-docker compose up -d --build
-docker compose logs -f app
-```
+Create four independent Railway resources: Central Node service, Central PostgreSQL, School Node service, School PostgreSQL. Set each service root directory to `/central-server` or `/school-server`; set Dockerfile path relative to its root if Railway requires it. Attach only the matching PostgreSQL `DATABASE_URL`. Set `PORT` from Railway, `CENTRAL_URL` on both services, `CENTRAL_HOSTNAME` on Central, `SCHOOL_URL` and `SCHOOL_DOMAIN` on School. Add strong secrets and key material via Railway variables. Configure health check `/health/ready`. Run migrations as a release/pre-deploy command (`npm run migrate`) rather than relying on application startup in a multi-replica deployment. Do not share one database between services.
 
-## C. VPS tanpa Docker (PM2)
-```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
-sudo apt install -y nodejs postgresql
-sudo -u postgres psql -c "CREATE USER myexam PASSWORD 'kuat';" \
-     -c "CREATE DATABASE myexam OWNER myexam;"
-git clone <repo> /opt/myexam && cd /opt/myexam
-npm ci --omit=dev
-cp .env.example .env && nano .env        # gunakan DB_HOST=127.0.0.1 (tanpa DATABASE_URL)
-npm i -g pm2
-pm2 start ecosystem.config.js
-pm2 save && pm2 startup
-```
+## VPS / Docker
 
-## D. Nginx + HTTPS
-```bash
-sudo apt install -y nginx certbot python3-certbot-nginx
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/myexam
-sudo ln -s /etc/nginx/sites-available/myexam /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d ujian.domainkamu.id
-```
+Copy `.env.example` files, create strong DB passwords and secrets, then from `deploy/` run `docker compose up -d --build`. The example maps services to localhost ports 3100 and 3200; put Nginx in front and provision certificates with Certbot. Replace example hostnames/certificate paths. Restrict PostgreSQL ports from the public internet. `myexam-school.service` is an alternative systemd example; install Node 22 and PostgreSQL separately. PM2 may be used with `pm2 start src/server.js --name myexam-school` after migrations.
 
-## E. Backup & Restore
-```bash
-# Backup (docker)
-docker compose exec db pg_dump -U myexam myexam > backup-$(date +%F).sql
-# Restore
-cat backup-2025-01-01.sql | docker compose exec -T db psql -U myexam myexam
-```
+## Key generation and rotation
 
-## F. Update versi baru
-```bash
-git pull && docker compose up -d --build        # docker
-git pull && npm ci --omit=dev && pm2 restart myexam-server   # pm2
-```
+On the Central host run `npm run keys` in `central-server/` in a protected working directory. Put `license-private.pem` into the Central secret store as `LICENSE_PRIVATE_KEY_PEM`; copy only `license-public.pem` to School as `LICENSE_PUBLIC_KEY_PEM`. The example generator refuses to overwrite existing files. For rotation, deploy a verifier that trusts both old and new public keys, switch Central signing key/key ID, reissue licenses, then remove the old public key only after every installation has renewed. Never claim immediate revocation for offline schools.
+
+## Backups and upgrades
+
+Back up each PostgreSQL database independently with `pg_dump -Fc`; restore with `pg_restore` into a fresh database and verify row counts. Encrypt backups and test restores quarterly. Before upgrade: pause room creation, back up both databases, deploy code, run versioned migrations, run smoke tests, then reopen. Never edit applied migration files; add a new numbered migration. Gracefully stop services with SIGTERM.
+
+## Operational checklist
+
+- [ ] HTTPS and trusted CORS origins configured
+- [ ] Different database credentials and secrets for each service
+- [ ] Central private key protected and backed up offline
+- [ ] Initial operator/admin bootstrap passwords rotated
+- [ ] Database backup and restore tested
+- [ ] Health readiness checks monitored
+- [ ] School privacy notice and retention schedule approved
+- [ ] Android release disables BODY logging and stores tokens securely
