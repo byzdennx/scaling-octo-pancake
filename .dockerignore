@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+dist
+logs
+*.md
+license-private.pem
+.dockerignore
+Dockerfile
+docker-compose.yml
