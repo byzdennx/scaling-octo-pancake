@@ -8,7 +8,7 @@ const uuid = () => require('crypto').randomUUID();
 module.exports = {
   async up(queryInterface, Sequelize) {
     const username = process.env.DEFAULT_ADMIN_USER || 'superadmin';
-    const password = process.env.DEFAULT_ADMIN_PASS || 'ChangeMe!2025';
+    const password = 'ChangeMe!2025';
     const email = process.env.DEFAULT_ADMIN_EMAIL || 'admin@myexam.local';
     const hash = await bcrypt.hash(password, 12);
     const now = new Date();
