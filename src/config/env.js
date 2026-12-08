@@ -19,19 +19,19 @@ function validate() {
 validate();
 
 module.exports = {
-  env: process.env.NODE_ENV || 'development',
+  env: process.env.NODE_ENV,
   isProd: process.env.NODE_ENV === 'production',
   port: parseInt(process.env.PORT || '8080', 10),
   trustProxy: parseInt(process.env.TRUST_PROXY || '0', 10),
   db: {
-    dialect: process.env.DB_DIALECT || (process.env.DATABASE_URL ? 'postgres' : 'sqlite'),
-    url: process.env.DATABASE_URL || null,
+    dialect: process.env.DB_DIALECT,
+    url: process.env.DATABASE_URL,
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     name: process.env.DB_NAME,
     user: process.env.DB_USER,
     pass: process.env.DB_PASS,
-    storage: process.env.DB_STORAGE || './data/myexam_central.sqlite',
+    storage: process.env.DB_STORAGE,
   },
   jwt: {
     secret: process.env.JWT_SECRET,
@@ -39,9 +39,9 @@ module.exports = {
   },
   cookieSecret: process.env.COOKIE_SECRET,
   admin: {
-    username: process.env.DEFAULT_ADMIN_USER || 'superadmin',
-    password: process.env.DEFAULT_ADMIN_PASS || 'ChangeMe!2025',
-    email: process.env.DEFAULT_ADMIN_EMAIL || 'admin@myexam.local',
+    username: process.env.DEFAULT_ADMIN_USER,
+    password: process.env.DEFAULT_ADMIN_PASS,
+    email: process.env.DEFAULT_ADMIN_EMAIL,
   },
   corsOrigins: (process.env.CORS_ORIGINS || '')
     .split(',')
