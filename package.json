@@ -1,29 +1,33 @@
 {
-  "name": "myexam-central-server",
+  "name": "myexam-server-pusat",
   "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
+  "description": "MyExam Central Telemetry & Whitelist Registry",
+  "main": "src/server.js",
+  "engines": { "node": ">=20.0.0" },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "migrate": "node src/migrate.js",
-    "test": "node --test tests/*.test.js",
-    "keys": "node src/generate-keys.js",
-    "railway:start": "npm run migrate && npm start",
-    "check": "node --check src/server.js"
+    "migrate": "sequelize-cli --config src/config/config.js --migrations-path src/migrations db:migrate",
+    "migrate:undo": "sequelize-cli --config src/config/config.js --migrations-path src/migrations db:migrate:undo:all",
+    "seed": "sequelize-cli --config src/config/config.js --seeders-path src/seeders db:seed:all",
+    "db:reset": "npm run migrate:undo && npm run migrate && npm run seed"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0",
-    "helmet": "^8.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-validator": "^7.2.0",
+    "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "pg": "^8.13.1",
-    "zod": "^3.24.1"
+    "pg": "^8.12.0",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.3",
+    "sequelize-cli": "^6.6.2",
+    "sqlite3": "^5.1.7",
+    "winston": "^3.14.2",
+    "xss": "^1.0.15"
   }
 }

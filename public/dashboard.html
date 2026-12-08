@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MyExam Central — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">MyExam <span>Central</span></div>
+  <nav>
+    <a href="/dashboard.html" class="active">Dashboard</a>
+    <a href="/registry.html">Registri Sekolah</a>
+    <button id="logout" class="btn-ghost">Keluar</button>
+  </nav>
+</header>
+<main class="layout">
+  <section class="panel">
+    <h2>Ringkasan</h2>
+    <div class="stat-grid" id="stats"></div>
+  </section>
+  <section class="panel">
+    <h2>Instance Sekolah (Telemetri)</h2>
+    <table class="table" id="instances">
+      <thead>
+        <tr><th>Instance ID</th><th>Sekolah</th><th>Domain</th><th>Versi</th><th>Ping Terakhir</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Audit Log</h2>
+    <table class="table" id="audit">
+      <thead><tr><th>Waktu</th><th>Aktor</th><th>Aksi</th><th>Resource</th><th>IP</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

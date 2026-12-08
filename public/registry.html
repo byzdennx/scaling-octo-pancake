@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MyExam Central — Registri Sekolah</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">MyExam <span>Central</span></div>
+  <nav>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/registry.html" class="active">Registri Sekolah</a>
+    <button id="logout" class="btn-ghost">Keluar</button>
+  </nav>
+</header>
+<main class="layout">
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Daftar Sekolah</h2>
+      <div class="filter">
+        <select id="filter-status">
+          <option value="">Semua status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="suspended">Suspended</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <input id="search" placeholder="Cari sekolah/domain…" maxlength="60" />
+      </div>
+    </div>
+    <table class="table" id="registry">
+      <thead>
+        <tr><th>Sekolah</th><th>Domain</th><th>Kode Akses</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<script src="/js/registry.js"></script>
+</body>
+</html>

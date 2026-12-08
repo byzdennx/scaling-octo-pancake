@@ -1,1 +1,26 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF8F2"><title>MyExam Central</title><link rel="stylesheet" href="/style.css"></head><body><script src="/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MyExam Central — Masuk</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <h1>MyExam Central</h1>
+    <p class="muted">Pusat Telemetri &amp; Registri Whitelist</p>
+    <form id="login-form" novalidate>
+      <label>Username
+        <input name="username" autocomplete="username" maxlength="60" required />
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" maxlength="128" required />
+      </label>
+      <button type="submit" class="btn">Masuk</button>
+      <p class="error" id="err" role="alert"></p>
+    </form>
+  </main>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
