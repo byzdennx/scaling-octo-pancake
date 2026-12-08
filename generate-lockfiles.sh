@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 set -eu
-ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 for service in central-server school-server; do
-  (cd "$ROOT/$service" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+  (cd "$service" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
 done
+echo "Lockfiles generated. Commit both package-lock.json files; then change Dockerfile install command to npm ci --omit=dev."

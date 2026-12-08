@@ -1,30 +1,21 @@
-# Security and privacy notes
+# Security and Privacy
 
-## Data minimization
+## Data boundaries
+Central stores operator accounts, school registration/domain proof, signed license payloads, installation health metadata, heartbeat history and operator audit. School stores teacher/admin accounts, participants, question bank, room configuration, attempts, answers, scores and school audit. Central telemetry must never include school passwords/hashes, NIS, student identity, questions, answers or exam results.
 
-Central telemetry is limited to installation ID, verified domain, app version, timestamp, license status and configured health metadata. Never send admin email/password, password hashes, student records, questions, answers or results to Central. Admins must be able to review telemetry configuration and retention before enabling heartbeat in a production build.
+## Implemented baseline
+- Parameterized PostgreSQL queries in current route implementations.
+- bcrypt password hashes; generic login error; initial account bootstrap requires an environment password only when no account exists.
+- JWT issuer/audience/HS256 checks and account/session state lookup.
+- HttpOnly SameSite session cookie, CSRF token validation for browser mutations, bearer-token bypass for native clients.
+- Helmet CSP, no-store on sensitive login flows, bounded JSON body parser, Zod request schemas, role middleware on admin routes.
+- Ed25519 license signature verification on School Server; DNS TXT challenge for school domain ownership.
+- Exam question projection omits answer/explanation; score computed server-side; CSV formula-prefix escaping.
 
-## Required production controls
+## Known gaps — do not treat as production-secure
+This build is not yet a full implementation of the original threat model. The following work remains required: participant attempt bearer token issuance/verification must be reviewed end-to-end; CSRF cookie rotation and expiry should be hardened; central-school signed heartbeat sender and key provisioning are incomplete; license grace-period enforcement/revocation synchronization is incomplete; announcement/version distribution API is incomplete; full audit read APIs are incomplete; question/participant/room edit workflows and Excel parser/preview need completion; security integration tests for SQL injection, XSS, RBAC, bulk imports, concurrency, timer and score hiding are not comprehensive.
 
-- Serve only HTTPS; configure `CORS_ORIGINS` to exact trusted dashboard origins. Do not use wildcard origins with credentials.
-- Generate at least 32 random bytes for JWT secrets. Store the Ed25519 private key in a secret manager, restrict access and back it up offline. Never put it in School env.
-- Current Central and School dashboards use bearer JWT returned by login; cookies are also set for browser use. Before exposing cookie-authenticated mutations to browsers, enforce the CSRF token header and validate Origin. API clients should use bearer tokens. Avoid storing bearer tokens in localStorage.
-- Rate-limit login by IP and account. Exam join uses a higher burst limit; do not add a low global IP limit to autosave because school NAT may aggregate many students.
-- Use database roles with least privilege, encrypted backups, patch cadence, log redaction, dependency scanning and periodic restore drills.
-- Audit log must never contain passwords, tokens or answer bodies. Apply a retention schedule approved by the school.
-- Retention suggestion: heartbeat metadata 90 days, security audit 180 days, exam results per local education/legal policy, then secure deletion. Obtain school authorization and inform participants/guardians as required.
-- Configure reverse proxy `trust proxy` only when the service is behind a known proxy; set `TRUST_PROXY=true` only in that topology.
+## Operational policy
+Require HTTPS in production. Restrict CORS to exact dashboard origins. Use unique secrets and DB credentials per service. Never enable HTTP BODY logging in Android production. Android kiosk/lock-task behavior must be implemented by the Android app and device policy; backend cannot disable the keyboard. Anti-cheat events are investigation signals, not proof. Obfuscation/watermarking is attribution friction, not source-code protection.
 
-## Known limitations to resolve before high-stakes production
-
-- Central heartbeat receiver expects HMAC with `CENTRAL_SHARED_INSTALLATION_SECRET`; the school-side heartbeat sender and nonce signing key provisioning must be implemented as a managed enrollment operation before enabling heartbeat.
-- School license activation verifies Ed25519 locally, but production must enforce cached expiry/grace at the join boundary and provide a signed renewal/revocation synchronization workflow. Central revocation cannot instantly reach an offline server.
-- Browser cookie CSRF protection must be enforced at every state-changing dashboard route before using cookie auth; current API bearer auth is the supported path.
-- The lightweight dashboard is not a full admin console; use API endpoints or build the complete CRUD frontend before school rollout.
-- Excel parsing is frontend-only; validate previewed JSON again server-side. No XLSX parser is bundled server-side.
-- The exam engine uses attempt UUID plus a separate random attempt token. Treat both as secrets. Do not log either.
-- Legacy essay migration: no essay rows are converted automatically. The schema constraint prevents new essay types; inspect legacy data and preserve original records/backups before any archival migration.
-
-## Anti-cheat and kiosk
-
-Client focus/background/fullscreen events are investigation signals, not proof of cheating. A backend cannot disable the Android keyboard. Essay is not part of this question model, so text-entry is not required for answers. Android Lock Task/kiosk mode must be implemented by the Android app and requires device-owner or managed-device provisioning; it is not guaranteed on unmanaged devices. Watermarking and obfuscation are attribution/deterrence only, not source-code protection.
+Define retention with school leadership before rollout: telemetry 30 days by default, operator/security audit 1 year, exam attempts/results according to school retention and legal requirements. Provide a privacy notice and obtain required consent/authority. Encrypt backups and restrict restore access.

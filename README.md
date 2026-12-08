@@ -1,32 +1,18 @@
-# MyExam
+# MyExam — Central + School Server
 
-Dual Node.js server platform: Central Server for school registry/licensing/discovery and School Server for school-owned exams. Node.js 22 LTS, Express, PostgreSQL, JavaScript ESM.
+MyExam is a two-service Node.js monorepo. Deploy `central-server` once and deploy a separate copy of `school-server` plus a separate PostgreSQL database for each school. Do not combine their databases.
 
-## Repository
-
-- `central-server/` — central operator, DNS TXT verification, school registry, signed license, discovery and heartbeat receiver.
-- `school-server/` — local admin/teacher accounts, subjects, participants, question bank, rooms, participant exam endpoints, scoring and result exports.
-- `android-example/` — Kotlin Retrofit integration guidance.
-- `deploy/` — Docker Compose, Nginx and systemd examples.
+## Dashboard
+Both servers serve a self-hosted Light Natural web dashboard from `public/`. School dashboard includes overview, rooms, question bank, generator preview, subjects, participants, results, analytics, users/security and license status. Central dashboard includes overview, requests, school directory, and operator password management. Pages explicitly identify API modules not implemented yet; they do not fabricate records.
 
 ## Local setup
+Requirements: Node.js 22 LTS and PostgreSQL 15+. Create two databases for local central/school testing. Copy `.env.example` to `.env` in each service and set secrets. Then in each service run `npm install`, `npm run migrate`, `npm start`. `npm ci` requires the committed registry-generated package-lock.json; generate it with `npm install --package-lock-only` when npm registry access is available.
 
-Create two independent PostgreSQL databases. Copy each `.env.example` to `.env`, set unique strong secrets, configure HTTPS URLs and allowed browser origins, then run in each directory:
+## Railway deployment
+Create Central PostgreSQL + Central service with Root Directory `/central-server`; create School PostgreSQL + School service with Root Directory `/school-server`. Set start command `npm run migrate && npm start`, or use the included Dockerfile. For every school, create a new service from the same repository and a new PostgreSQL instance. Set `CENTRAL_URL` on each school. Configure a custom HTTPS domain and exact CORS origins.
 
-```sh
-npm install
-npm run migrate
-npm start
-```
+## Bootstrap
+Set `OPERATOR_EMAIL` and `OPERATOR_INITIAL_PASSWORD` for first central boot; set `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` for first school boot. Passwords must be at least 14 characters. These variables are only used when the user table is empty; changing them later does not reset passwords.
 
-Set `OPERATOR_EMAIL` + `OPERATOR_INITIAL_PASSWORD` only for first Central startup, and `ADMIN_EMAIL` + `ADMIN_INITIAL_PASSWORD` only for first School startup. Bootstrap variables are ignored after the first account exists; changing them does not reset passwords. Never commit `.env` or private keys.
-
-Central default URL: `https://scaling-octo-pancake-production.up.railway.app`. School `CENTRAL_URL` can be set independently; Android central discovery URL is a build-time app configuration.
-
-## Important implementation scope
-
-This repository provides working API foundations and operational flows for the modules listed in `API_DOCUMENTATION.md`. It does not claim to be a complete polished web application: the bundled pages are lightweight operational entry points, while full CRUD workflows are exposed through the documented REST API. Excel binary parsing is intentionally client-side; the server accepts validated JSON bulk imports. The current generator API is not exposed as a universal question generator; mathematical/subject-specific template curation must be reviewed by teachers before use. Do not deploy before completing the production hardening checklist in `SECURITY_PRIVACY.md`.
-
-## Tests
-
-Run `npm test` in each server directory. A generated `package-lock.json` is not included because the build environment could not resolve registry.npmjs.org; run `npm install` once in each service directory to create a registry-accurate lockfile, commit it, then use `npm ci` in CI/CD. Dockerfiles currently use `npm install` for the same reason. Tests cover core scoring, essay rejection and shuffle determinism. The security test matrix in `SECURITY_PRIVACY.md` lists integration tests that must be added before a high-stakes production exam rollout; do not interpret this starter suite as full penetration testing.
+## Security and production status
+This repository is an implementation baseline, not a certified exam platform. Before high-stakes production use, complete the remaining security and integration work documented in `SECURITY_PRIVACY.md`: authenticated participant attempts, CSRF enforcement, complete audit/announcement APIs, central-school signed heartbeat sender, offline license policy enforcement, import validation and concurrency integration tests. Never treat a green health endpoint as proof of exam readiness.

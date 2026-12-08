@@ -7,3 +7,6 @@ CREATE TABLE IF NOT EXISTS heartbeat_history (id BIGSERIAL PRIMARY KEY,school_id
 CREATE TABLE IF NOT EXISTS announcements (id BIGSERIAL PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,min_version TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS audit_logs (id BIGSERIAL PRIMARY KEY,operator_id BIGINT REFERENCES operators(id),action TEXT NOT NULL,target_type TEXT,target_id TEXT,notes TEXT,ip INET,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS idx_requests_status ON school_requests(status); CREATE INDEX IF NOT EXISTS idx_heartbeat_school_time ON heartbeat_history(school_id,received_at DESC);
+ALTER TABLE operators ADD COLUMN IF NOT EXISTS full_name VARCHAR(100) NOT NULL DEFAULT 'Central Operator';
+ALTER TABLE operators ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE operators ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1;

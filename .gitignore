@@ -1,6 +1,6 @@
-.env
-node_modules/
-*.log
-license-private.pem
-school-license-private.pem
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage/
 .DS_Store
