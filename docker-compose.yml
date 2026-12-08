@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-myexam}
+      POSTGRES_USER: ${DB_USER:-myexam}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-myexam} -d $${POSTGRES_DB:-myexam}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"   # hanya Nginx yang boleh mengakses
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${DB_USER:-myexam}:${DB_PASSWORD}@db:5432/${DB_NAME:-myexam}
+      DB_SSL: "false"
+      TRUST_PROXY: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
