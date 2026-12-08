@@ -12,13 +12,11 @@ body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:va
 code{background:var(--soft);border:1px solid var(--border);padding:1px 5px;border-radius:5px;font-size:12px}
 hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 
-/* Login */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 .login-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:36px;width:100%;max-width:420px}
 .login-card h1{font-size:24px;margin:22px 0 6px;letter-spacing:-.02em}
 .login-note{margin-top:18px;background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;color:var(--muted);line-height:1.7}
 
-/* Brand & Layout */
 .brand{display:flex;gap:12px;align-items:center}
 .brand-mark{width:40px;height:40px;border-radius:9px;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
 .brand strong{display:block;font-size:17px}.brand span{display:block;font-size:12px;color:var(--muted)}
@@ -33,7 +31,12 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
 .topbar h2{margin:0;font-size:24px;letter-spacing:-.02em}.topbar p{margin:4px 0 0}
 
-/* Components */
+/* Security Banner & Excel Dropzone */
+.security-banner{background:var(--clay-soft);border:1px solid #E5C4AF;color:#7C3F21;border-radius:var(--radius);padding:13px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px}
+.dropzone{border:1.5px dashed var(--border-2);background:#FCFBF7;border-radius:9px;padding:14px;margin-top:10px}
+.dropzone input[type="file"]{border:0;padding:0;margin:0 0 6px;background:transparent;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
 .card h3{margin:0 0 14px;font-size:16px}.card h4{margin:0 0 10px}
 .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.card-head h3{margin:0}
@@ -46,13 +49,13 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .row{display:flex;gap:8px;align-items:center}
 .btn{border:1px solid transparent;background:var(--surface);color:var(--text);padding:9px 15px;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.btn.primary{background:var(--sage);color:#fff}.btn.primary:hover{background:var(--sage-dark)}
-.btn.outline{border-color:var(--border-2);background:var(--surface)}.btn.outline:hover{background:var(--soft)}
+.btn.primary{background:var(--sage);color:#fff}.btn.primary:hover:not(:disabled){background:var(--sage-dark)}
+.btn.outline{border-color:var(--border-2);background:var(--surface)}.btn.outline:hover:not(:disabled){background:var(--soft)}
 .btn.danger{background:#fff;border-color:#E3B7AC;color:var(--danger)}
 .btn.small{padding:6px 10px;font-size:13px}.btn.full{width:100%}
 label{display:block;font-size:13px;font-weight:700;margin-bottom:13px}
 input,select,textarea{width:100%;margin-top:6px;padding:10px 11px;border:1px solid var(--border-2);border-radius:8px;background:#fff;font:inherit;font-size:14px;color:var(--text)}
-input:focus,select:focus,textarea:focus{outline:3px solid rgba(95,114,97,.16);border-color:var(--sage)}
+input:focus,select,textarea:focus{outline:3px solid rgba(95,114,97,.16);border-color:var(--sage)}
 .toolbar select,.toolbar input{width:auto;margin:0;min-width:190px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -67,9 +70,8 @@ tr:last-child td{border-bottom:0}
 .check-list label{display:flex;gap:9px;align-items:flex-start;font-weight:500;margin-bottom:9px}
 .check-list input{width:auto;margin:2px 0 0}
 
-/* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(38,43,34,.48);display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;z-index:50;overflow:auto}
-.modal{background:#fff;border-radius:14px;border:1px solid var(--border);width:100%;max-width:640px;padding:24px;box-shadow:0 20px 50px rgba(30,30,20,.2)}
+.modal{background:#fff;border-radius:14px;border:1px solid var(--border);width:100%;max-width:680px;padding:24px;box-shadow:0 20px 50px rgba(30,30,20,.2)}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .close-btn{border:0;background:var(--soft);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:17px}
